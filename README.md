@@ -1,6 +1,6 @@
 # TTS 文本转语音工具
 
-一个灵活的命令行文本转语音工具，支持多种 TTS 引擎。
+一个灵活的文本转语音工具，支持多种 TTS 引擎
 
 [![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
