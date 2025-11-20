@@ -105,19 +105,31 @@ async def process_tts(
         
         # 合并音频文件
         click.echo(f"\n正在合并 {total_segments} 个音频片段...")
-        merge_audio_files(temp_files, output_file, delete_source=True)
-        
-        click.echo(f"\n✅ 完成！音频已保存到: {output_file}")
+        try:
+            merge_audio_files(temp_files, output_file, delete_source=True)
+            click.echo(f"\n✅ 完成！音频已保存到: {output_file}")
+        except Exception as merge_error:
+            # 合并失败，保留临时文件
+            click.echo(f"\n⚠️  音频合并失败: {str(merge_error)}", err=True)
+            click.echo(f"\n💾 已保留 {len(temp_files)} 个音频片段文件:", err=True)
+            for temp_file in temp_files:
+                if os.path.exists(temp_file):
+                    click.echo(f"  - {temp_file}", err=True)
+            click.echo(f"\n💡 提示: 请安装 ffmpeg 后手动合并这些文件", err=True)
+            click.echo(f"   安装命令: brew install ffmpeg", err=True)
+            raise
         
     except Exception as e:
-        # 清理临时文件
-        click.echo(f"\n❌ 错误: {str(e)}", err=True)
-        for temp_file in temp_files:
-            if os.path.exists(temp_file):
-                try:
-                    os.remove(temp_file)
-                except:
-                    pass
+        # 只在生成音频片段时出错才清理
+        if "合并失败" not in str(e):
+            click.echo(f"\n❌ 错误: {str(e)}", err=True)
+            click.echo(f"\n🧹 清理临时文件...", err=True)
+            for temp_file in temp_files:
+                if os.path.exists(temp_file):
+                    try:
+                        os.remove(temp_file)
+                    except:
+                        pass
         raise
 
 
